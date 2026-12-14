@@ -1,0 +1,239 @@
+openapi: 3.1.0
+info:
+  title: StudyMate AI — Phase 3 material API
+  version: 0.3.0
+  description: >-
+    Private source ingestion, not AI generation. All endpoints require a verified,
+    consent-approved Supabase cookie session. Mutation Origin must match APP_ORIGIN
+    and Content-Type must be application/json. Every response carries requestId and
+    Cache-Control no-store. Limits and parser behavior are documented in ingestion.md.
+servers:
+  - url: http://localhost:3000/api
+security:
+  - sessionCookie: []
+paths:
+  /materials:
+    get:
+      summary: Paginated recent materials owned by the current student
+      parameters:
+        - in: query
+          name: page
+          schema: {type: integer, minimum: 1, maximum: 10000, default: 1}
+      responses:
+        '200':
+          description: data contains items, total, page, and pageSize (20)
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      summary: Create a text, topic, or URL material and queue its job atomically
+      parameters:
+        - {$ref: '#/components/parameters/Idempotency'}
+        - {$ref: '#/components/parameters/Origin'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MaterialInput'}
+      responses:
+        '200':
+          description: data.id is the new or idempotently reused material UUID
+        default: {$ref: '#/components/responses/Error'}
+  /materials/upload:
+    post:
+      summary: Reserve one opaque private path and issue a signed upload capability
+      description: >-
+        PUT bytes to data.signedUrl with the file Content-Type and apikey equal to
+        data.publicKey (the public anon key, never the service key). Then POST commit.
+        If data.uploaded is true, the existing reservation has already been queued.
+        Reusing a key with different metadata is rejected. Browser XHR transfer
+        progress is independent of background extraction progress.
+      parameters:
+        - {$ref: '#/components/parameters/Idempotency'}
+        - {$ref: '#/components/parameters/Origin'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [tool, name, size]
+              properties:
+                tool: {$ref: '#/components/schemas/Tool'}
+                name: {type: string, minLength: 1, maxLength: 180}
+                size: {type: integer, minimum: 1, maximum: 104857600}
+                options: {$ref: '#/components/schemas/Options'}
+      responses:
+        '200':
+          description: data contains id plus signedUrl/publicKey, or id and uploaded=true
+        default: {$ref: '#/components/responses/Error'}
+  /materials/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: {type: string}
+    post:
+      summary: Named text/topic/url creation alias
+      description: id must be text, topic, or url; it sets kind and uses the same creation contract.
+      parameters:
+        - {$ref: '#/components/parameters/Idempotency'}
+        - {$ref: '#/components/parameters/Origin'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/MaterialInput'}
+      responses:
+        '200': {description: data.id is the material UUID}
+        default: {$ref: '#/components/responses/Error'}
+    delete:
+      summary: Remove an owned material UUID and queue eventual object cleanup
+      parameters:
+        - {$ref: '#/components/parameters/Origin'}
+      requestBody:
+        content:
+          application/json:
+            schema: {type: object, additionalProperties: false}
+      responses:
+        '200': {description: data.ok is true}
+        default: {$ref: '#/components/responses/Error'}
+  /materials/{id}/{action}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: {type: string, format: uuid}
+      - in: path
+        name: action
+        required: true
+        schema: {type: string, enum: [status, structure, source, commit, confirm, cancel, delete]}
+    get:
+      summary: Read status, ready structure, or a ready original-source download capability
+      description: >-
+        GET actions are status, structure, and source. status returns id, status,
+        title, error, confirmed, kind, tool, createdAt and updatedAt. structure
+        returns the Structure contract. source returns data.url (attachment download,
+        valid for 60 seconds), only for owned ready files.
+      responses:
+        '200': {description: data contains the requested resource plus envelope requestId}
+        default: {$ref: '#/components/responses/Error'}
+    post:
+      summary: Commit upload, confirm structure, cancel processing, or delete material
+      description: >-
+        POST actions are commit, confirm, cancel, and delete. Only confirm accepts
+        the confirmation body. Other actions accept an empty JSON object. Confirmation
+        permits renaming only; section IDs and page boundaries must match the detected source.
+      parameters:
+        - {$ref: '#/components/parameters/Origin'}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - {type: object, additionalProperties: false}
+                - type: object
+                  additionalProperties: false
+                  required: [title, sections]
+                  properties:
+                    title: {type: string, minLength: 1, maxLength: 160}
+                    sections:
+                      type: array
+                      maxItems: 100
+                      items: {$ref: '#/components/schemas/Section'}
+      responses:
+        '200': {description: data.ok is true}
+        default: {$ref: '#/components/responses/Error'}
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: sb-project-auth-token
+      description: >-
+        Replace project with your actual Supabase project reference. Supabase may
+        split the session into numbered HttpOnly cookies. Browsers send these
+        automatically to the application; no session token is stored by the UI.
+  parameters:
+    Idempotency:
+      in: header
+      name: Idempotency-Key
+      required: true
+      schema: {type: string, format: uuid}
+    Origin:
+      in: header
+      name: Origin
+      required: true
+      schema: {type: string, format: uri}
+      description: Must equal the canonical APP_ORIGIN.
+  responses:
+    Error:
+      description: >-
+        Consistent error envelope. Typical statuses are 401 for no session, 403 for
+        consent/origin, 404 for unavailable material, 409 for state/quota, 413 for
+        body size, 422 for validation, 429 for rate limiting, and 503 for unavailable services.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, requestId]
+            properties:
+              error:
+                type: object
+                required: [code]
+                properties:
+                  code: {type: string}
+              requestId: {type: string, format: uuid}
+  schemas:
+    Tool: {type: string, enum: [learn, exam, notes, homework, test]}
+    MaterialInput:
+      type: object
+      additionalProperties: false
+      required: [tool, kind, input]
+      properties:
+        tool: {$ref: '#/components/schemas/Tool'}
+        kind: {type: string, enum: [text, topic, url]}
+        title: {type: string, maxLength: 160, default: ''}
+        input: {type: string, minLength: 1, maxLength: 12000}
+        options: {$ref: '#/components/schemas/Options'}
+    Options:
+      type: object
+      additionalProperties: false
+      properties:
+        depth: {type: string, enum: [overview, standard, deep], default: standard}
+        level: {type: string, enum: [auto, beginner, intermediate, advanced], default: auto}
+        language: {type: string, enum: [en, hi, mr, bn, ta, te, kn, ml, gu, pa, or, ur], default: en}
+        objective: {type: string, maxLength: 500, default: ''}
+        pageStart: {type: integer, minimum: 1, maximum: 500, default: 1}
+        pageEnd: {type: [integer, 'null'], minimum: 1, maximum: 500, default: null}
+        rotation: {type: integer, enum: [0, 90, 180, 270], default: 0}
+        crop: {type: string, enum: [full, top, bottom, left, right], default: full}
+    Section:
+      type: object
+      additionalProperties: false
+      required: [id, title, pageStart, pageEnd]
+      properties:
+        id: {type: string, maxLength: 80}
+        title: {type: string, minLength: 1, maxLength: 160}
+        pageStart: {type: integer, minimum: 1, maximum: 500}
+        pageEnd: {type: integer, minimum: 1, maximum: 500}
+    Structure:
+      type: object
+      required: [title, pages, sections, words, estimatedMinutes, sourceType, warnings]
+      properties:
+        title: {type: string}
+        pages:
+          type: array
+          items:
+            type: object
+            required: [number, text]
+            properties:
+              number: {type: integer}
+              text: {type: string}
+        sections:
+          type: array
+          items: {$ref: '#/components/schemas/Section'}
+        words: {type: integer}
+        estimatedMinutes: {type: integer}
+        sourceType: {type: string, enum: [text, topic, web, pdf, image, document]}
+        warnings: {type: array, items: {type: string}}

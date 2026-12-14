@@ -1,0 +1,30 @@
+import { test, expect } from '@playwright/test';
+test('local wizard validates name, shows conditional education, and completes without credentials', async ({ page }) => {
+    await page.goto('/en/demo/onboarding');
+    await page.getByRole('button', { name: 'Save and continue', exact: true }).click();
+    await expect(page.getByText('Enter the name you would like us to use.', { exact: true })).toBeVisible();
+    await page.getByLabel('Full name', { exact: true }).fill('Example student');
+    await page.getByLabel('Preferred nickname (optional)', { exact: true }).fill('Ash');
+    await page.getByRole('button', { name: 'Save and continue', exact: true }).click();
+    await page.getByLabel('Current education level', { exact: true }).selectOption('competitive');
+    await expect(page.getByLabel('Exam name, for example JEE, NEET, UPSC, CAT', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Save and continue', exact: true }).click();
+    await page.getByLabel('Teaching language', { exact: true }).selectOption('hi');
+    await page.getByLabel('Explain in my language and keep technical terms in English brackets.', { exact: true }).check();
+    await expect(page.locator('.profile-preview')).toContainText('light energy');
+    await page.getByRole('button', { name: 'Save and continue', exact: true }).click();
+    await page.getByRole('button', { name: 'Skip for now', exact: true }).click();
+    await page.getByRole('button', { name: 'Finish setup', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Welcome, Ash!');
+    await expect(page.getByText('These details were not saved to an account.', { exact: false })).toBeVisible();
+});
+test('configured account can authenticate and reach its saved profile', async ({ page }) => {
+    test.skip(!process.env.E2E_ACCOUNT_EMAIL || !process.env.E2E_ACCOUNT_PASSWORD, 'Requires a verified disposable Supabase test user with completed setup and CAPTCHA disabled only in the test project.');
+    await page.goto('/en/account');
+    await page.getByLabel('Email address', { exact: true }).fill(process.env.E2E_ACCOUNT_EMAIL!);
+    await page.getByLabel('Password', { exact: true }).fill(process.env.E2E_ACCOUNT_PASSWORD!);
+    await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+    await expect(page).toHaveURL(/\/en\/home/);
+    await page.getByRole('link', { name: 'Profile and settings', exact: true }).click();
+    await expect(page.getByText(process.env.E2E_ACCOUNT_EMAIL!, { exact: true })).toBeVisible();
+});

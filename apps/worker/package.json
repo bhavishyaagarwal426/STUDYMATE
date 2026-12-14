@@ -1,0 +1,24 @@
+{
+  "name": "@studymate/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "build": "tsc --noEmit",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@studymate/core": "workspace:*",
+    "@studymate/ingest": "workspace:*",
+    "@supabase/supabase-js": "2.57.4",
+    "dotenv": "16.6.1",
+    "tsx": "4.19.4",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "22.15.17",
+    "typescript": "5.8.3"
+  }
+}

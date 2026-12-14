@@ -1,0 +1,31 @@
+{
+  "name": "@studymate/ingest",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./text": "./src/text.ts",
+    "./safe-url": "./src/safe-url.ts",
+    "./files": "./src/files.ts",
+    "./pdf": "./src/pdf.ts",
+    "./ocr": "./src/ocr.ts",
+    "./web": "./src/web.ts",
+    "./scan": "./src/scan.ts"
+  },
+  "dependencies": {
+    "@studymate/core": "workspace:*",
+    "@mozilla/readability": "0.6.0",
+    "ipaddr.js": "2.2.0",
+    "jsdom": "26.1.0",
+    "pdfjs-dist": "6.5.438",
+    "@napi-rs/canvas": "1.0.13",
+    "sharp": "0.34.3",
+    "tesseract.js": "6.0.1",
+    "yauzl": "3.2.0",
+    "fast-xml-parser": "5.12.1"
+  },
+  "devDependencies": {
+    "@types/jsdom": "21.1.7",
+    "@types/yauzl": "2.10.3"
+  }
+}

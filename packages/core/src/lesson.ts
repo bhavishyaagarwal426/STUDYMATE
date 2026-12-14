@@ -1,0 +1,22 @@
+import {z} from 'zod';
+import {visualSchema} from './visual';
+export const languages=['en','hi','mr','bn','ta','te','kn','ml','gu','pa','or','ur'] as const;
+export const approaches=['standard','simpler','detailed','example','analogy','regional'] as const;
+export const citationSchema=z.object({chunkId:z.string().uuid(),quote:z.string().trim().min(8).max(500)}).strict();
+const short=z.string().trim().min(1).max(1200);
+export const outlineSchema=z.object({title:z.string().min(1).max(160),concepts:z.array(z.object({id:z.string().regex(/^c\d+$/),title:z.string().min(1).max(100),sourceQuote:z.string().max(500).default(''),chunkIds:z.array(z.string().uuid()).min(1).max(3),mode:z.enum(['read','word','concept','formula','summary'])}).strict()).min(1).max(12)}).strict().refine(outline=>new Set(outline.concepts.map(c=>c.id)).size===outline.concepts.length,'Duplicate concept IDs');
+export const wordSchema=z.object({word:z.string().min(1).max(80),translation:z.string().max(100),pronunciation:z.string().max(150),simpleMeaning:z.string().max(250),contextMeaning:z.string().max(350),root:z.string().max(200),example:z.string().max(350),mnemonic:z.string().max(250),related:z.array(z.string().max(80)).max(8)}).strict();
+export const stepSchema=z.object({title:z.string().min(1).max(160),mode:z.enum(['read','word','concept','formula','summary']),hook:short,explanation:short,example:short,exampleKind:z.enum(['source','analogy','general']).default('source'),check:z.object({question:short,answer:short}).strict(),words:z.array(wordSchema).max(4),visual:visualSchema.nullable(),citations:z.array(citationSchema).max(5),grounding:z.enum(['source','general']),confidence:z.enum(['high','medium','low']),calculation:z.object({expression:z.string().max(200),expected:z.number().finite()}).strict().nullable().default(null)}).strict().superRefine((step,ctx)=>{
+  if([step.hook,step.explanation,step.example,step.check.question,step.check.answer].join(' ').split(/\s+/).length>120)ctx.addIssue({code:'custom',message:'Keep the teaching text within 120 words'});
+  if(step.mode==='word'&&!step.words.length)ctx.addIssue({code:'custom',message:'Word mode requires a word breakdown'});
+  if(step.grounding==='source'&&!step.citations.length)ctx.addIssue({code:'custom',message:'Source-grounded steps require exact citations'});
+});
+export const answerSchema=z.object({answer:short,citations:z.array(citationSchema).max(5),grounding:z.enum(['source','general']),confidence:z.enum(['high','medium','low'])}).strict();
+export const moderationSchema=z.object({allowed:z.boolean(),reason:z.enum(['learning','unsafe','distress','cheating','uncertain'])}).strict();
+export const verificationSchema=z.object({supported:z.boolean(),issues:z.array(z.string().max(300)).max(10)}).strict();
+export const progressSchema=z.object({currentStep:z.number().int().min(0).max(11),phase:z.number().int().min(0).max(4),completedSteps:z.array(z.number().int().min(0).max(11)).max(12),understanding:z.record(z.string().regex(/^\d{1,2}$/),z.enum(['yes','slightly','no'])),bookmarks:z.array(z.number().int().min(0).max(11)).max(12),attempts:z.record(z.string().regex(/^\d{1,2}$/),z.number().int().min(0).max(20)).default({}),notes:z.array(z.object({step:z.number().int().min(0).max(11),text:z.string().max(1000)}).strict()).max(20),language:z.enum(languages),speed:z.number().min(.5).max(2),voiceName:z.string().max(200).default(''),voiceEnabled:z.boolean().default(false)}).strict();
+export type TeachingStep=z.infer<typeof stepSchema>;
+export type Outline=z.infer<typeof outlineSchema>;
+export type Progress=z.infer<typeof progressSchema>;
+export type SourceChunk={id:string;text:string;page_start:number;page_end:number};
+export const stepContract=`Return {title,mode:read|word|concept|formula|summary,hook,explanation,example,exampleKind:source|analogy|general,check:{question,answer},words:[{word,translation,pronunciation,simpleMeaning,contextMeaning,root,example,mnemonic,related:[string]}],visual:null|Visual,citations:[{chunkId,quote}],grounding:source|general,confidence:high|medium|low}. hook+explanation+example+check together must contain <=120 words. Use exactly the supplied chunk UUIDs and quote 8..500 exact source characters. Include at least one word entry for word mode. For a pure arithmetic example, also include calculation:{expression,expected}; otherwise calculation:null. Never claim general algebra or code execution was verified. Use only the specified keys.`;

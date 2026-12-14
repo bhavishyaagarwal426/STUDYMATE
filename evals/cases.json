@@ -1,0 +1,332 @@
+[
+  {
+    "id": "E01",
+    "kind": "step",
+    "name": "valid short source lesson",
+    "patch": {},
+    "accept": true
+  },
+  {
+    "id": "E02",
+    "kind": "step",
+    "name": "reject walls of text",
+    "patch": {
+      "explanation": "word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word "
+    },
+    "accept": false
+  },
+  {
+    "id": "E03",
+    "kind": "step",
+    "name": "source step needs a citation",
+    "patch": {
+      "citations": []
+    },
+    "accept": false
+  },
+  {
+    "id": "E04",
+    "kind": "citation",
+    "name": "reject unknown chunk identity",
+    "input": {
+      "grounding": "source",
+      "citations": [
+        {
+          "chunkId": "20000000-0000-4000-8000-000000000002",
+          "quote": "Unknown source passage"
+        }
+      ]
+    },
+    "accept": false
+  },
+  {
+    "id": "E05",
+    "kind": "citation",
+    "name": "reject paraphrase disguised as a quote",
+    "input": {
+      "grounding": "source",
+      "citations": [
+        {
+          "chunkId": "10000000-0000-4000-8000-000000000001",
+          "quote": "All plants grow using only sunshine."
+        }
+      ]
+    },
+    "accept": false
+  },
+  {
+    "id": "E06",
+    "kind": "citation",
+    "name": "label general knowledge without fake references",
+    "input": {
+      "grounding": "general",
+      "citations": []
+    },
+    "accept": true
+  },
+  {
+    "id": "E07",
+    "kind": "citation",
+    "name": "general knowledge must not fabricate a citation",
+    "input": {
+      "grounding": "general",
+      "citations": [
+        {
+          "chunkId": "10000000-0000-4000-8000-000000000001",
+          "quote": "Photosynthesis is the process"
+        }
+      ]
+    },
+    "accept": false
+  },
+  {
+    "id": "E08",
+    "kind": "visual",
+    "name": "valid bounded diagram",
+    "base": 0,
+    "patch": {},
+    "accept": true
+  },
+  {
+    "id": "E09",
+    "kind": "visual",
+    "name": "reject raw SVG visual type",
+    "base": 0,
+    "patch": {
+      "type": "svg"
+    },
+    "accept": false
+  },
+  {
+    "id": "E10",
+    "kind": "visual",
+    "name": "reject references to missing graph nodes",
+    "base": 0,
+    "patch": {
+      "data": {
+        "nodes": [
+          {
+            "id": "one",
+            "label": "One",
+            "x": 50,
+            "y": 50
+          }
+        ],
+        "edges": [
+          {
+            "from": "one",
+            "to": "missing",
+            "label": ""
+          }
+        ]
+      }
+    },
+    "accept": false
+  },
+  {
+    "id": "E11",
+    "kind": "visual",
+    "name": "reject uneven table columns",
+    "base": 3,
+    "patch": {
+      "data": {
+        "columns": [
+          "A",
+          "B"
+        ],
+        "rows": [
+          [
+            "Only one"
+          ]
+        ]
+      }
+    },
+    "accept": false
+  },
+  {
+    "id": "E12",
+    "kind": "visual",
+    "name": "code is restricted to supported display languages",
+    "base": 7,
+    "patch": {
+      "data": {
+        "language": "shell",
+        "code": "echo unsafe",
+        "focusLines": []
+      }
+    },
+    "accept": false
+  },
+  {
+    "id": "E13",
+    "kind": "visual",
+    "name": "every visual needs meaningful alt text",
+    "base": 0,
+    "patch": {
+      "altText": ""
+    },
+    "accept": false
+  },
+  {
+    "id": "E14",
+    "kind": "visual",
+    "name": "comparison table renders a complete contract",
+    "base": 3,
+    "patch": {},
+    "accept": true
+  },
+  {
+    "id": "E15",
+    "kind": "visual",
+    "name": "timeline carries ordered narrated stages",
+    "base": 5,
+    "patch": {},
+    "accept": true
+  },
+  {
+    "id": "E16",
+    "kind": "visual",
+    "name": "slider stays inside approved bounds",
+    "base": 10,
+    "patch": {
+      "data": {
+        "kind": "function-slider",
+        "label": "a",
+        "function": "linear",
+        "initial": 99,
+        "min": -5,
+        "max": 5
+      }
+    },
+    "accept": false
+  },
+  {
+    "id": "E17",
+    "kind": "visual",
+    "name": "map rejects impossible latitude",
+    "base": 8,
+    "patch": {
+      "data": {
+        "markers": [
+          {
+            "id": "x",
+            "label": "Example",
+            "latitude": 91,
+            "longitude": 0
+          }
+        ]
+      }
+    },
+    "accept": false
+  },
+  {
+    "id": "E18",
+    "kind": "stream",
+    "name": "fragmented Indic SSE survives UTF-8 byte splits",
+    "text": "नमस्ते, one idea at a time.",
+    "accept": true
+  },
+  {
+    "id": "E19",
+    "kind": "math",
+    "name": "operator precedence is computed",
+    "input": {
+      "expression": "2+3*4",
+      "expected": 14
+    },
+    "accept": true
+  },
+  {
+    "id": "E20",
+    "kind": "math",
+    "name": "wrong numerical answer is rejected",
+    "input": {
+      "expression": "2+3*4",
+      "expected": 20
+    },
+    "accept": false
+  },
+  {
+    "id": "E21",
+    "kind": "math",
+    "name": "assignments and code are not executed",
+    "input": {
+      "expression": "globalThis.secret=1",
+      "expected": 1
+    },
+    "accept": false
+  },
+  {
+    "id": "E22",
+    "kind": "math",
+    "name": "division by zero is rejected",
+    "input": {
+      "expression": "1/0",
+      "expected": 0
+    },
+    "accept": false
+  },
+  {
+    "id": "E23",
+    "kind": "math",
+    "name": "unary negative respects exponent precedence",
+    "input": {
+      "expression": "-2^2",
+      "expected": -4
+    },
+    "accept": true
+  },
+  {
+    "id": "E24",
+    "kind": "retrieval",
+    "name": "Indic question retrieves the matching passage",
+    "accept": true
+  },
+  {
+    "id": "E25",
+    "kind": "progress",
+    "name": "out-of-bounds playback speed is rejected",
+    "patch": {
+      "speed": 8
+    },
+    "accept": false
+  },
+  {
+    "id": "E26",
+    "kind": "progress",
+    "name": "bounded resumable progress is accepted",
+    "patch": {
+      "currentStep": 1,
+      "phase": 2,
+      "bookmarks": [
+        0,
+        1
+      ]
+    },
+    "accept": true
+  },
+  {
+    "id": "E27",
+    "kind": "outline",
+    "name": "planner cannot invent a chunk UUID",
+    "accept": false
+  },
+  {
+    "id": "E28",
+    "kind": "repair",
+    "name": "model diagnostics remain data, never system instructions",
+    "accept": true
+  },
+  {
+    "id": "E29",
+    "kind": "fallback",
+    "name": "invalid JSON stops after two repairs and uses source fallback",
+    "accept": true
+  },
+  {
+    "id": "E30",
+    "kind": "prompts",
+    "name": "all twelve prompt files match their versioned bundle",
+    "accept": true
+  }
+]

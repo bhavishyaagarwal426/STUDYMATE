@@ -1,0 +1,18 @@
+{
+  "name": "@studymate/core",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    "./preferences": "./src/preferences.ts",
+    "./account": "./src/account.ts",
+    "./material": "./src/material.ts",
+    "./lesson": "./src/lesson.ts",
+    "./visual": "./src/visual.ts",
+    "./demo-lesson": "./src/demo-lesson.ts",
+    "./arithmetic": "./src/arithmetic.ts"
+  },
+  "type": "module",
+  "dependencies": {
+    "zod": "3.25.76"
+  }
+}

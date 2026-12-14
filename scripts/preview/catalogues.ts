@@ -1,0 +1,13 @@
+import en from '../../apps/web/messages/en.json';
+import hi from '../../apps/web/messages/hi.json';
+import mr from '../../apps/web/messages/mr.json';
+import bn from '../../apps/web/messages/bn.json';
+import ta from '../../apps/web/messages/ta.json';
+import te from '../../apps/web/messages/te.json';
+import kn from '../../apps/web/messages/kn.json';
+import ml from '../../apps/web/messages/ml.json';
+import gu from '../../apps/web/messages/gu.json';
+import pa from '../../apps/web/messages/pa.json';
+import or from '../../apps/web/messages/or.json';
+import ur from '../../apps/web/messages/ur.json';
+export const messages:Record<string,Record<string,string>>={en,hi:{...en,...hi},mr:{...en,...mr},bn:{...en,...bn},ta:{...en,...ta},te:{...en,...te},kn:{...en,...kn},ml:{...en,...ml},gu:{...en,...gu},pa:{...en,...pa},or:{...en,...or},ur:{...en,...ur}};

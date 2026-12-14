@@ -1,0 +1,38 @@
+{
+  "name": "studymate",
+  "private": true,
+  "packageManager": "pnpm@10.11.0",
+  "engines": {
+    "node": ">=22.14.0"
+  },
+  "scripts": {
+    "dev": "node scripts/bundle-prompts.mjs && turbo run dev",
+    "build": "node scripts/bundle-prompts.mjs && turbo run build",
+    "start": "pnpm --filter @studymate/web start",
+    "lint": "eslint apps packages tests e2e scripts --max-warnings 0",
+    "typecheck": "turbo run typecheck",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "contrast": "tsx scripts/check-contrast.ts",
+    "source": "python3 scripts/source-book.py",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm contrast && pnpm eval:ai && pnpm build",
+    "test:offline": "node --experimental-strip-types tests/offline.test.mjs && node --experimental-strip-types tests/accounts-offline.test.mjs && node --experimental-strip-types tests/materials-offline.test.mjs",
+    "eval:ai": "tsx evals/run.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.10.2",
+    "@eslint/js": "9.26.0",
+    "@playwright/test": "1.56.1",
+    "@types/node": "22.15.17",
+    "eslint": "9.26.0",
+    "eslint-config-next": "16.5.1",
+    "tsx": "4.19.4",
+    "turbo": "2.5.3",
+    "typescript": "5.8.3",
+    "typescript-eslint": "8.32.1",
+    "vitest": "3.2.4",
+    "zod": "3.25.76",
+    "esbuild": "0.25.12"
+  },
+  "type": "module"
+}
