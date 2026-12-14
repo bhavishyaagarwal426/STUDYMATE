@@ -1,6 +1,6 @@
 # StudyMate AI
 
-A calm study platform, built one complete phase at a time. This repository now contains the **Phases 1–3: foundation, accounts, onboarding, and material ingestion source**. It is not a release-verified production AI service.
+A calm study platform built around source-based lessons. The repository contains the foundation, account and consent flows, material ingestion, live AI teaching, and Phase 5 study tools. It is not a release-verified production service.
 
 ## Start in three commands
 
@@ -21,6 +21,10 @@ The lesson preview is at **http://localhost:3000/en/demo**. It is an authored fi
 Open `/en/demo/materials` for a local pasted-text/topic structure preview. Configured students now reach `/en/home` after onboarding. All five tools share `/en/materials/new`, and `/en/materials/{id}` shows real persisted processing state and source review. Private signed uploads, PostgreSQL jobs, a supervised worker, ClamAV scanning, PDF/OCR/DOCX/PPTX/text parsers, and SSRF-protected web extraction are implemented. Read [Phase 3 setup and limitations](docs/phase-3.md) and [ingestion details](docs/ingestion.md) before enabling live inputs.
 
 `pnpm dev` also starts the configured worker. It exits with a setup message when credentials are absent. Native ingestion needs a separate worker environment and scanner; these services are not provisioned by the public demo.
+
+## Teaching and revision
+
+Configured students can start an AI lesson from a confirmed source. Explanations are streamed and checked against source passages, and lesson progress, notes, and bookmarks are saved. At lesson completion, saved understanding checks can become flashcards; review ratings schedule the next due date. Students can also generate an eight-question source-based quiz and export a lesson as Markdown or JSON. Review due cards at `/en/revision`. These features need migrations through `0004_study_tools.sql` and configured Supabase services; quiz generation also needs an AI provider. See [Phase 5 notes](docs/phase-5.md).
 
 ## Phase 2 additions
 
@@ -77,17 +81,17 @@ docs/             Design system, phase report, full source
 .github/          CI configuration
 ```
 
-Only packages used in this phase are created. AI and native app directories will arrive with their implementations.
+Shared AI provider and grounding code lives in `packages/ai`. Native mobile application directories have not been added.
 
 ## Design and privacy decisions
 
-No remote images, analytics, cloud fonts, or AI calls are used. Configured account forms may load Turnstile; server-side auth and email use their configured providers. Latin fonts ship through Fontsource packages. Indic scripts use device font fallbacks until script-specific subsets are added. Interface text lives in message catalogues; the brand and numeric labels are exceptions. Locale routes set the document language and direction on the server.
+The public previews make no AI calls and use no remote images, analytics, or cloud fonts. Configured live teaching sends selected source excerpts and a minimal learning profile to the chosen provider. Account forms may load Turnstile; server-side auth and email use their configured providers. Latin fonts ship through Fontsource packages. Indic scripts use device font fallbacks until script-specific subsets are added. Interface text lives in message catalogues; the brand and numeric labels are exceptions. Locale routes set the document language and direction on the server.
 
 Appearance preferences use `studymate.preferences.v1` in localStorage. next-intl may store a locale cookie. The public demo collects no profile. Configured authenticated routes store the profile fields and consent data described in the Phase 2 report. The browser/OS determines how its speech service processes narration; keep voice off if you prefer text only. Production hosting can independently produce access logs.
 
 CSS transitions cover small interactions; Framer Motion is deferred until an interaction needs it. This keeps the foundation smaller. Shared UI is web-specific; future Expo screens will share tokens and core logic rather than DOM components.
 
-The initial CSP permits inline scripts/styles because Next.js hydration, the theme bootstrap, and preference styling require them. This is a documented foundation compromise. A nonce-based policy and request-specific rendering strategy must be evaluated before untrusted content is introduced. Generated content renderers and code execution are not present here.
+The initial CSP permits inline scripts/styles because Next.js hydration, the theme bootstrap, and preference styling require them. This is a documented foundation compromise. A nonce-based policy and request-specific rendering strategy must be evaluated before untrusted content is introduced. Generated visual content uses fixed renderers; user content is never executed as code.
 
 ## Verification status
 
@@ -95,10 +99,10 @@ The authoring environment could not resolve `registry.npmjs.org`; pnpm and the N
 
 **The Next.js build, full semantic typecheck, lint, Vitest, Playwright, axe, and Lighthouse were not run here.** Their configurations and commands are supplied. Do not treat the website as release-verified until those pass on a networked machine.
 
-A lockfile was intentionally **not fabricated**. The first real install generates `pnpm-lock.yaml`; commit it and change CI installation to `pnpm install --frozen-lockfile` before release. Direct dependencies are pinned, but transitive dependency reproducibility needs that generated lockfile. Review `pnpm audit` after installing.
+`pnpm-lock.yaml` is committed. The current CI workflow still uses `pnpm install --no-frozen-lockfile`; validate a clean install and switch CI to frozen installation before release. Review `pnpm audit` after installing.
 
-## Next phase
+## Current phase status
 
-Phase 4 adds the AI teacher engine. Phase 3 material code is delivered; full builds, parser integrations, live service checks, and browser verification remain pending. Work pauses at the end of each phase until requested.
+Phase 4 teaching and Phase 5 practice tools are implemented in source. Live provider, database, scanner, parser, and browser verification remains environment-dependent; see the phase notes before enabling production services.
 
 See [the phase report](docs/phase-1.md), [design system](docs/design-system.md), and [complete authored source](docs/source-code.md).

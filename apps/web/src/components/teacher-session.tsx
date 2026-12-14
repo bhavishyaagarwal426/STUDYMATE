@@ -14,6 +14,7 @@ import {SettingsPanel} from './settings-panel';
 import {useComfort} from './providers';
 import {Link} from '@/i18n/navigation';
 import {languageNames} from '@/i18n/routing';
+import {StudyTools} from './study-tools';
 
 type StepData={step:TeachingStep;sources:SourceChunk[]};
 const chunksSchema=z.array(z.object({id:z.string().uuid(),text:z.string().max(8000),page_start:z.number().int(),page_end:z.number().int()}));
@@ -166,7 +167,7 @@ export function TeacherSession({lessonId,demo=false}:{lessonId?:string;demo?:boo
     <div className="teacher-session-meta"><label className="checkbox-label"><input type="checkbox" checked={prefetch} onChange={event=>setPrefetch(event.target.checked)} disabled={demo}/>{t('prefetchNext')}</label><span>{t('sessionMinutes',{minutes:Math.floor(elapsed/60)})}</span><span>{t('ttsBoundaryNotice')}</span></div>
     {elapsed>=1200&&<p className="account-notice">{t('eyeCareBreak')}</p>}
     {!!progress.bookmarks.length&&<nav className="bookmark-list" aria-label={t('bookmarks')}>{progress.bookmarks.map(index=><button key={index} onClick={()=>jump(index)}>{t('conceptNumber',{number:index+1})}</button>)}</nav>}
-    {complete&&<section className="lesson-complete"><span className="eyebrow">{t('lessonComplete')}</span><h2>{t('whatYouCovered')}</h2><ul>{outline?.concepts.map(concept=><li key={concept.id}>{concept.title}</li>)}</ul><p>{t('lessonEndBoundary')}</p>{continuation&&<StartLesson materialId={continuation.materialId} offset={continuation.offset} confirmed providerName={continuation.providerName}/>}</section>}
+    {complete&&<section className="lesson-complete"><span className="eyebrow">{t('lessonComplete')}</span><h2>{t('whatYouCovered')}</h2><ul>{outline?.concepts.map(concept=><li key={concept.id}>{concept.title}</li>)}</ul><p>{t('lessonEndBoundary')}</p>{continuation&&<StartLesson materialId={continuation.materialId} offset={continuation.offset} confirmed providerName={continuation.providerName}/>} {!demo&&lessonId&&<StudyTools lessonId={lessonId}/>}</section>}
     <div className="teacher-report"><span>{t('aiDisclosure')}</span><Button variant="ghost" disabled={!step} onClick={()=>void report('helpful')}>{t('helpful')}</Button><Button variant="ghost" disabled={!step} onClick={()=>void report('unhelpful')}>{t('notHelpful')}</Button><Button variant="ghost" disabled={!step} onClick={()=>void report('mistake')}>{t('reportMistake')}</Button></div>
     {demo&&<details className="visual-gallery"><summary>{t('visualGallery')}</summary><div className="word-chips">{demoVisuals.map((visual,index)=><button key={index} onClick={()=>setGallery(index)} aria-pressed={gallery===index}>{visual.type}</button>)}</div>{gallery>=0&&<VisualRenderer key={gallery} visual={demoVisuals[gallery]}/>}</details>}
     {!demo&&<PreferenceSync/>}<span className="sr-only">{locale}</span>

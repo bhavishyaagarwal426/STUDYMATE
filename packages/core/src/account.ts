@@ -49,7 +49,7 @@ export type Profile = {
 };
 export const emptyProfile: Profile = { about: { name: '', nickname: '', gender: 'unspecified', avatar: 'leaf' }, education: educationSchema.parse({}), language: languageSchema.parse({}), referral: referralSchema.parse({}), study: studySchema.parse({}) };
 export function teachingPreview(profile: Profile) {
-    // A deterministic profile adapter that Phase 4 can pass to the lesson planner.
+    // A deterministic profile adapter for live lesson planning.
     return { name: profile.about.nickname || profile.about.name, level: profile.education.rating,
         education: profile.education.level, course: profile.education.course || profile.education.grade,
         language: profile.language.teachingLanguage, mixedMode: profile.language.mixedMode,

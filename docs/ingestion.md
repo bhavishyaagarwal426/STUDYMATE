@@ -10,7 +10,7 @@
 6. Extraction preserves original page numbers (PDF), slide numbers (PPTX), or a single source-page reference (text/web/image/DOCX). OCR is local to the worker. Source text is never executed, used as a prompt instruction, or rendered as HTML.
 7. The worker normalizes text, detects headings with conservative rules, estimates reading duration, and creates overlapping character-bounded chunks that never cross page boundaries. This is not semantic concept extraction or embedding generation; those arrive with the teaching engine.
 8. Ready material includes a title, sections, page text, word count, warnings, and a reading-time estimate. Students can rename titles/sections while preserving detected source references. The database checks that references were not invented or duplicated.
-9. Confirmation records readiness for Phase 4. This phase deliberately does not create fake lessons, quizzes, XP, or revision data.
+9. Confirmation records source readiness for the teaching and study tools. Ingestion itself does not create lessons, quizzes, or revision schedules; those are separate, explicit actions after source confirmation and teaching.
 
 ## Job behavior
 
@@ -54,6 +54,6 @@ Password-protected PDFs return an actionable error asking the owner to unlock a 
 
 Only the owner can read active material/chunk records, and consent is required. Quarantine has no direct authenticated bucket read/write policies. Download capabilities are created only after owner/ready checks, use attachment mode, and expire after 60 seconds. No source or signed URL is logged.
 
-Hashes permit reuse of an already-parsed result only for the same owner, kind, and options, after the new bytes have been scanned. There is no cross-user private-content cache. Structured source and chunk text are private; full vector indexing and moderation occur with Phase 4.
+Hashes permit reuse of an already-parsed result only for the same owner, kind, and options, after the new bytes have been scanned. There is no cross-user private-content cache. Structured source and chunks are private. Live teaching uses bounded lexical retrieval and moderation; vector embeddings and semantic indexing are not implemented.
 
 Removing material immediately hides the row and clears source/chunk text, then queues file cleanup. Deleting an account cascades rows while a trigger preserves cleanup paths in an outbox without an owner FK. The worker cleans immediately when it next polls, then repeats until after a three-hour window to catch late writes through already-issued upload capabilities. This assumes the provider's current signed-upload validity stays under that window; verify it before deployment. Abandoned upload reservations expire after two hours. Storage cleanup is eventual, depends on worker health, and does not claim to erase provider backups.

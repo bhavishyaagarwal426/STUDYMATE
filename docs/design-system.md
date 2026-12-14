@@ -47,4 +47,4 @@ Touch controls have a 2.75rem minimum target. Visible focus rings use primary. D
 
 Color transitions last 200ms. Reduced motion follows the OS and an explicit setting. The preview does not auto-play on arrival. Text narration is always available, and a polite live region announces step changes. Speech is optional; it does not provide word-level audio synchronization in this phase.
 
-The comfort controls are a foundation subset: size, family, line height, spacing, reduced motion, and theme. Tint, ruler, paragraph focus, bionic reading, and blue-light overlays belong with the full lesson experience in Phase 4. They are not displayed as nonfunctional switches.
+The comfort controls include size, family, line height, spacing, reduced motion, theme, reading tint, a reading ruler, paragraph focus, and bionic reading. They are available in the lesson interface and are implemented as preferences rather than decorative switches.

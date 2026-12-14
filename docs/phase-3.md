@@ -1,5 +1,7 @@
 # Phase 3 — Home and material input
 
+This is the Phase 3 handoff record. It describes the state and verification available when material ingestion was delivered; Phase 4 teaching and Phase 5 study tools have since been added. See [Phase 5 notes](phase-5.md) for the current study-tool implementation.
+
 ## Delivered source
 
 - Home with a desktop sidebar, responsive tool cards, a configured daily goal, paginated recent material, and honest empty states. Streaks, XP, weak areas, and revision totals are not fabricated.
@@ -71,6 +73,6 @@ This phase uses PostgreSQL jobs to avoid another queue service. It adds object s
 
 See `ingestion.md` for current caps and security boundaries. Important exclusions: automatic YouTube transcripts, EPUB/spreadsheets, multi-image batches, arbitrary freeform cropping, specialist handwriting/math OCR, PDF password entry, embeddings/concepts, background ready notifications, and live AI teaching. Other locales still inherit English for untranslated messages. The 20-page/30-second goal and Lighthouse targets are unmeasured.
 
-## Next phase
+## Original next-phase plan at the Phase 3 handoff
 
 Phase 4 implements the model adapters, versioned prompts, lesson planner, source-grounded word/concept teaching, visual renderer, synchronized voice, contextual doubts, and saved lesson progress. Work stops before Phase 4 until requested.
